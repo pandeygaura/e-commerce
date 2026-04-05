@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel — ShopEasy{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-4">
+  <div class="d-flex align-items-center mb-4 gap-3">
+    <h2 class="section-heading mb-0"><i class="bi bi-shield-lock me-2 text-warning"></i>Admin Panel</h2>
+    <span class="badge bg-warning text-dark">Admin</span>
+  </div>
+
+  <!-- Stats Row -->
+  <div class="row g-3 mb-4">
+    <div class="col-sm-4">
+      <div class="stat-card bg-primary text-white">
+        <i class="bi bi-box-seam stat-icon"></i>
+        <div>
+          <div class="stat-num">{{ products|length }}</div>
+          <div class="stat-label">Products</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-4">
+      <div class="stat-card bg-success text-white">
+        <i class="bi bi-people stat-icon"></i>
+        <div>
+          <div class="stat-num">{{ users|length }}</div>
+          <div class="stat-label">Users</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-4">
+      <div class="stat-card bg-warning text-dark">
+        <i class="bi bi-bag-check stat-icon"></i>
+        <div>
+          <div class="stat-num">{{ orders|length }}</div>
+          <div class="stat-label">Orders</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Products Table -->
+  <div class="admin-section mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="fw-bold"><i class="bi bi-box-seam me-2"></i>Products</h5>
+      <a href="{{ url_for('admin_add_product') }}" class="btn btn-sm btn-success">
+        <i class="bi bi-plus-circle me-1"></i>Add Product
+      </a>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle admin-table">
+        <thead>
+          <tr>
+            <th>#</th><th>Image</th><th>Name</th><th>Category</th><th>Price</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in products %}
+          <tr>
+            <td class="text-muted small">{{ p['id'] }}</td>
+            <td>
+              <img src="{{ p['image'] }}" alt="{{ p['name'] }}" class="admin-product-img"
+                   onerror="this.src='https://via.placeholder.com/50?text=?'" />
+            </td>
+            <td class="fw-semibold">{{ p['name'] }}</td>
+            <td><span class="badge bg-secondary">{{ p['category'] }}</span></td>
+            <td>₹{{ "%.2f"|format(p['price']) }}</td>
+            <td>
+              <a href="{{ url_for('admin_edit_product', product_id=p['id']) }}"
+                 class="btn btn-sm btn-outline-primary me-1">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <a href="{{ url_for('admin_delete_product', product_id=p['id']) }}"
+                 class="btn btn-sm btn-outline-danger"
+                 onclick="return confirm('Delete {{ p['name'] }}?')">
+                <i class="bi bi-trash3"></i>
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Orders Table -->
+  <div class="admin-section mb-5">
+    <h5 class="fw-bold mb-3"><i class="bi bi-bag-check me-2"></i>Recent Orders</h5>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle admin-table">
+        <thead>
+          <tr><th>#</th><th>User ID</th><th>Total</th><th>Date</th><th>Status</th><th>Address</th></tr>
+        </thead>
+        <tbody>
+          {% for o in orders %}
+          <tr>
+            <td class="text-muted small">{{ o['id'] }}</td>
+            <td>{{ o['user_id'] }}</td>
+            <td class="fw-bold">₹{{ "%.2f"|format(o['total_price']) }}</td>
+            <td class="small">{{ o['date'][:10] }}</td>
+            <td><span class="badge bg-info text-dark">{{ o['status'] }}</span></td>
+            <td class="small text-muted" style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ o['address'] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Users Table -->
+  <div class="admin-section">
+    <h5 class="fw-bold mb-3"><i class="bi bi-people me-2"></i>Registered Users</h5>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle admin-table">
+        <thead>
+          <tr><th>#</th><th>Name</th><th>Email</th></tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td class="text-muted small">{{ u['id'] }}</td>
+            <td class="fw-semibold">{{ u['name'] }}</td>
+            <td class="text-muted">{{ u['email'] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

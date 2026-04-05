@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Product — Admin{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 680px;">
+  <a href="{{ url_for('admin_panel') }}" class="btn btn-sm btn-outline-secondary mb-4">
+    <i class="bi bi-arrow-left me-1"></i>Back to Admin
+  </a>
+
+  <div class="checkout-card">
+    <h4 class="fw-bold mb-4">
+      <i class="bi bi-{{ 'pencil' if action == 'Edit' else 'plus-circle' }} me-2 text-accent"></i>
+      {{ action }} Product
+    </h4>
+
+    <form method="POST" novalidate>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Product Name *</label>
+        <input type="text" name="name" class="form-control"
+               value="{{ product['name'] if product else '' }}" required />
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-sm-6">
+          <label class="form-label fw-semibold">Price (₹) *</label>
+          <input type="number" name="price" class="form-control" step="0.01" min="0"
+                 value="{{ product['price'] if product else '' }}" required />
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label fw-semibold">Category</label>
+          <input type="text" name="category" class="form-control"
+                 placeholder="Electronics, Bags, etc."
+                 value="{{ product['category'] if product else '' }}" />
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Image URL</label>
+        <input type="url" name="image" class="form-control" id="imgUrl"
+               placeholder="https://…"
+               value="{{ product['image'] if product else '' }}"
+               oninput="previewImg(this.value)" />
+        <div class="mt-2" id="imgPreview" style="display:{% if product and product['image'] %}block{% else %}none{% endif %};">
+          <img id="previewEl"
+               src="{{ product['image'] if product else '' }}"
+               class="img-thumbnail" style="max-height:150px;" />
+        </div>
+      </div>
+      <div class="mb-4">
+        <label class="form-label fw-semibold">Description *</label>
+        <textarea name="description" class="form-control" rows="4"
+                  placeholder="Write a short product description…" required>{{ product['description'] if product else '' }}</textarea>
+      </div>
+
+      <div class="d-flex gap-3">
+        <button type="submit" class="btn btn-auth px-4">
+          <i class="bi bi-save me-2"></i>{{ action }} Product
+        </button>
+        <a href="{{ url_for('admin_panel') }}" class="btn btn-outline-secondary px-4">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function previewImg(url) {
+    const wrap = document.getElementById('imgPreview');
+    const el   = document.getElementById('previewEl');
+    if (url) { el.src = url; wrap.style.display = 'block'; }
+    else      { wrap.style.display = 'none'; }
+  }
+</script>
+{% endblock %}

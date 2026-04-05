@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Register — ShopEasy{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-header">
+      <i class="bi bi-bag-heart-fill auth-logo"></i>
+      <h2 class="auth-title">Create Account</h2>
+      <p class="auth-subtitle">Join ShopEasy and start shopping!</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('register') }}" novalidate>
+
+      <!-- Name -->
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Full Name</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-person"></i></span>
+          <input type="text" name="name" class="form-control"
+                 placeholder="Your full name"
+                 value="{{ name if name else '' }}"
+                 required autofocus />
+        </div>
+      </div>
+
+      <!-- Email -->
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Email Address</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+          <input type="email" name="email" class="form-control"
+                 placeholder="you@example.com"
+                 value="{{ email if email else '' }}"
+                 required />
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Password</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-lock"></i></span>
+          <input type="password" name="password" id="password" class="form-control"
+                 placeholder="Min. 6 characters" required minlength="6" />
+          <button type="button" class="btn btn-outline-secondary" onclick="togglePwd('password','eye1')">
+            <i class="bi bi-eye" id="eye1"></i>
+          </button>
+        </div>
+        <!-- Strength Bar -->
+        <div class="password-strength mt-2" id="strengthBar" style="display:none;">
+          <div class="strength-fill" id="strengthFill"></div>
+        </div>
+        <small class="text-muted" id="strengthLabel"></small>
+      </div>
+
+      <!-- Confirm Password -->
+      <div class="mb-4">
+        <label class="form-label fw-semibold">Confirm Password</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+          <input type="password" name="confirm_password" id="confirm_password" class="form-control"
+                 placeholder="Repeat password" required />
+          <button type="button" class="btn btn-outline-secondary" onclick="togglePwd('confirm_password','eye2')">
+            <i class="bi bi-eye" id="eye2"></i>
+          </button>
+        </div>
+        <small id="matchMsg" class="mt-1 d-block"></small>
+      </div>
+
+      <button type="submit" class="btn btn-auth w-100">
+        <i class="bi bi-person-plus me-2"></i>Create Account
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      Already have an account?
+      <a href="{{ url_for('login') }}" class="auth-link">Sign in →</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function togglePwd(inputId, iconId) {
+    const input = document.getElementById(inputId);
+    const icon  = document.getElementById(iconId);
+    input.type  = input.type === 'password' ? 'text' : 'password';
+    icon.classList.toggle('bi-eye');
+    icon.classList.toggle('bi-eye-slash');
+  }
+
+  // Live password strength
+  const pwdInput = document.getElementById('password');
+  const bar = document.getElementById('strengthBar');
+  const fill = document.getElementById('strengthFill');
+  const label = document.getElementById('strengthLabel');
+
+  pwdInput.addEventListener('input', () => {
+    const val = pwdInput.value;
+    bar.style.display = val ? 'block' : 'none';
+    let score = 0;
+    if (val.length >= 6)  score++;
+    if (val.length >= 10) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+    const pct = (score / 5) * 100;
+    fill.style.width = pct + '%';
+    fill.style.background = pct < 40 ? '#dc3545' : pct < 70 ? '#ffc107' : '#28a745';
+    label.textContent = pct < 40 ? 'Weak' : pct < 70 ? 'Fair' : 'Strong';
+    label.style.color  = pct < 40 ? '#dc3545' : pct < 70 ? '#ffc107' : '#28a745';
+  });
+
+  // Confirm match
+  const conf = document.getElementById('confirm_password');
+  const matchMsg = document.getElementById('matchMsg');
+  conf.addEventListener('input', () => {
+    if (!conf.value) { matchMsg.textContent = ''; return; }
+    if (conf.value === pwdInput.value) {
+      matchMsg.textContent = '✓ Passwords match';
+      matchMsg.style.color = '#28a745';
+    } else {
+      matchMsg.textContent = '✗ Passwords do not match';
+      matchMsg.style.color = '#dc3545';
+    }
+  });
+</script>
+{% endblock %}

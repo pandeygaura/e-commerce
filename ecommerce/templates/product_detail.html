@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}{{ product['name'] }} — ShopEasy{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+      <li class="breadcrumb-item"><a href="{{ url_for('index', category=product['category']) }}">{{ product['category'] }}</a></li>
+      <li class="breadcrumb-item active">{{ product['name'] }}</li>
+    </ol>
+  </nav>
+
+  <!-- Product Section -->
+  <div class="row g-5 align-items-start">
+
+    <!-- Image Column -->
+    <div class="col-md-6">
+      <div class="detail-img-wrap">
+        <img
+          src="{{ product['image'] }}"
+          alt="{{ product['name'] }}"
+          class="img-fluid rounded-4 shadow detail-img"
+          onerror="this.src='https://via.placeholder.com/600x450?text=No+Image'"
+        />
+        <span class="category-tag-lg">{{ product['category'] }}</span>
+      </div>
+    </div>
+
+    <!-- Info Column -->
+    <div class="col-md-6">
+      <h1 class="product-detail-title">{{ product['name'] }}</h1>
+      <div class="product-detail-price mb-4">₹{{ "%.2f"|format(product['price']) }}</div>
+
+      <p class="product-detail-desc">{{ product['description'] }}</p>
+
+      <hr class="my-4" />
+
+      {% if current_user %}
+        <form action="{{ url_for('add_to_cart', product_id=product['id']) }}" method="post" class="d-flex gap-3 align-items-center flex-wrap">
+          <div class="qty-control">
+            <button type="button" class="qty-btn" onclick="changeQty(-1)">−</button>
+            <input type="number" id="quantity" name="quantity" value="1" min="1" max="99" class="qty-input" />
+            <button type="button" class="qty-btn" onclick="changeQty(1)">+</button>
+          </div>
+          <button type="submit" class="btn btn-add-cart-lg">
+            <i class="bi bi-cart-plus me-2"></i>Add to Cart
+          </button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="btn btn-add-cart-lg">
+          <i class="bi bi-box-arrow-in-right me-2"></i>Login to Add to Cart
+        </a>
+      {% endif %}
+
+      <div class="detail-badges mt-4 d-flex gap-3 flex-wrap">
+        <span class="badge-feature"><i class="bi bi-truck me-1"></i>Free Shipping</span>
+        <span class="badge-feature"><i class="bi bi-shield-check me-1"></i>Secure</span>
+        <span class="badge-feature"><i class="bi bi-arrow-counterclockwise me-1"></i>Easy Returns</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Related Products -->
+  {% if related %}
+  <div class="mt-5 pt-3">
+    <h3 class="section-heading mb-4">You Might Also Like</h3>
+    <div class="row row-cols-2 row-cols-md-4 g-4">
+      {% for p in related %}
+        <div class="col">
+          <div class="product-card h-100">
+            <div class="product-img-wrap">
+              <img src="{{ p['image'] }}" alt="{{ p['name'] }}" class="product-img"
+                   loading="lazy" onerror="this.src='https://via.placeholder.com/400x300?text=No+Image'" />
+            </div>
+            <div class="product-body">
+              <h6 class="product-name mb-1">{{ p['name'] }}</h6>
+              <div class="d-flex justify-content-between align-items-center mt-2">
+                <span class="product-price small">₹{{ "%.2f"|format(p['price']) }}</span>
+                <a href="{{ url_for('product_detail', product_id=p['id']) }}" class="btn btn-sm btn-outline-dark">View</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function changeQty(delta) {
+    const input = document.getElementById('quantity');
+    let val = parseInt(input.value) + delta;
+    if (val < 1) val = 1;
+    if (val > 99) val = 99;
+    input.value = val;
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Checkout — ShopEasy{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <h2 class="section-heading mb-4"><i class="bi bi-credit-card me-2"></i>Checkout</h2>
+
+  <div class="row g-5">
+
+    <!-- Delivery Form -->
+    <div class="col-lg-7">
+      <div class="checkout-card">
+        <h5 class="fw-bold mb-4"><i class="bi bi-geo-alt me-2 text-accent"></i>Delivery Details</h5>
+
+        <form method="POST" action="{{ url_for('checkout') }}" novalidate>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Full Address <span class="text-danger">*</span></label>
+            <textarea name="address" class="form-control" rows="3"
+                      placeholder="House No., Street, Area…" required></textarea>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label class="form-label fw-semibold">City <span class="text-danger">*</span></label>
+              <input type="text" name="city" class="form-control" placeholder="Your city" required />
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label fw-semibold">PIN Code <span class="text-danger">*</span></label>
+              <input type="text" name="pincode" class="form-control"
+                     placeholder="6-digit PIN" maxlength="6" pattern="\d{6}" required />
+            </div>
+          </div>
+
+          <div class="mt-3">
+            <label class="form-label fw-semibold">Phone Number <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+              <input type="tel" name="phone" class="form-control"
+                     placeholder="10-digit number" maxlength="10" pattern="\d{10}" required />
+            </div>
+          </div>
+
+          <hr class="my-4" />
+
+          <!-- Payment Method (dummy UI) -->
+          <h5 class="fw-bold mb-3"><i class="bi bi-wallet2 me-2 text-accent"></i>Payment Method</h5>
+          <div class="payment-options mb-4">
+            <label class="payment-option active">
+              <input type="radio" name="payment" value="cod" checked />
+              <i class="bi bi-cash-coin fs-4"></i>
+              <span>Cash on Delivery</span>
+            </label>
+            <label class="payment-option disabled-opt" title="Coming soon">
+              <input type="radio" name="payment" value="card" disabled />
+              <i class="bi bi-credit-card fs-4 text-muted"></i>
+              <span class="text-muted">Card (Soon)</span>
+            </label>
+            <label class="payment-option disabled-opt" title="Coming soon">
+              <input type="radio" name="payment" value="upi" disabled />
+              <i class="bi bi-phone fs-4 text-muted"></i>
+              <span class="text-muted">UPI (Soon)</span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-place-order w-100"
+                  onclick="return validateForm()">
+            <i class="bi bi-bag-check me-2"></i>Place Order
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Order Summary -->
+    <div class="col-lg-5">
+      <div class="summary-card sticky-top" style="top: 80px;">
+        <h5 class="summary-title">Your Order</h5>
+        <hr />
+
+        {% for item in items %}
+        <div class="checkout-item">
+          <img src="{{ item['image'] }}" alt="{{ item['name'] }}" class="checkout-item-img"
+               onerror="this.src='https://via.placeholder.com/50?text=?'" />
+          <div class="flex-grow-1">
+            <div class="small fw-semibold">{{ item['name'] }}</div>
+            <div class="small text-muted">Qty: {{ item['quantity'] }}</div>
+          </div>
+          <div class="small fw-bold">₹{{ "%.2f"|format(item['price'] * item['quantity']) }}</div>
+        </div>
+        {% endfor %}
+
+        <hr />
+        <div class="d-flex justify-content-between mb-2 small">
+          <span class="text-muted">Subtotal</span><span>₹{{ "%.2f"|format(total) }}</span>
+        </div>
+        <div class="d-flex justify-content-between mb-2 small text-success">
+          <span><i class="bi bi-truck me-1"></i>Shipping</span>
+          <span>{% if total >= 999 %}FREE{% else %}₹49.00{% endif %}</span>
+        </div>
+        <hr />
+        <div class="d-flex justify-content-between fw-bold fs-5">
+          <span>Grand Total</span>
+          <span class="text-accent">₹{{ "%.2f"|format(total if total >= 999 else total + 49) }}</span>
+        </div>
+
+        <div class="trust-badges mt-4 text-center">
+          <small class="text-muted d-block"><i class="bi bi-shield-check text-success me-1"></i>Secure Checkout</small>
+          <small class="text-muted d-block"><i class="bi bi-arrow-counterclockwise text-primary me-1"></i>7-Day Return Policy</small>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function validateForm() {
+    const address = document.querySelector('[name="address"]').value.trim();
+    const city    = document.querySelector('[name="city"]').value.trim();
+    const pincode = document.querySelector('[name="pincode"]').value.trim();
+    const phone   = document.querySelector('[name="phone"]').value.trim();
+
+    if (!address || !city) {
+      alert('Please fill in your address and city.');
+      return false;
+    }
+    if (!/^\d{6}$/.test(pincode)) {
+      alert('PIN code must be exactly 6 digits.');
+      return false;
+    }
+    if (!/^\d{10}$/.test(phone)) {
+      alert('Phone number must be exactly 10 digits.');
+      return false;
+    }
+    return true;
+  }
+
+  // Payment option styling
+  document.querySelectorAll('.payment-option input[type="radio"]:not([disabled])').forEach(radio => {
+    radio.addEventListener('change', () => {
+      document.querySelectorAll('.payment-option').forEach(o => o.classList.remove('active'));
+      radio.closest('.payment-option').classList.add('active');
+    });
+  });
+</script>
+{% endblock %}
